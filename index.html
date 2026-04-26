@@ -2,6 +2,17 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SLV8SNZ76W"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-SLV8SNZ76W');
+    </script>
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>エイトリイベント周回計算機</title>
 
@@ -301,7 +312,7 @@
             { pt: 12000, type: 1, count: 5 },
             { pt: 34000, type: 1, count: 3 },
             { pt: 120000, type: 1, count: 3 },
-            { pt: 190000, type: 1, count: 3 }, // 18万→19万に修正済み
+            { pt: 190000, type: 1, count: 3 },
             { pt: 280000, type: 1, count: 3 },
             { pt: 560000, type: 1, count: 3 },
             { pt: 740000, type: 10, count: 1 },
@@ -377,12 +388,12 @@
             
             let loginBonusAp = 0;
             if (isLoginBonus) {
-                loginBonusAp = 38; // ログボ38APで計算
+                loginBonusAp = 38;
             }
 
             const freeAp = naturalAp + rankAp + itemAp + loginBonusAp + plannedAp;
 
-            // --- 5. 入力APで稼げるポイントの詳細シミュレーション (ステップ対応) ---
+            // --- 5. 入力APで稼げるポイントの詳細シミュレーション---
             const totalFarmingPtFromInput = Math.floor(freeAp * farmingPtWithBonus);
             
             let totalEventPtFromInput = 0;
