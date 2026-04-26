@@ -1,0 +1,520 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>エイトリイベント周回計算機</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* 基本設定 */
+        body {
+            font-family: "BIZ UDPGothic", sans-serif;
+            margin: 0;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+
+        /* ヘッダー */
+        .header {
+            background-color: #004646;
+            color: #ff8200;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header h2 {
+            font-size: clamp(16px, 5vw, 30px);
+            letter-spacing: 2px;
+        }
+
+        /* コンテナ */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 20px 50px 20px;
+        }
+
+        /* 入力エリア */
+        .input-group { 
+            margin-bottom: 25px; 
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .section-label { 
+            display: block; 
+            margin-bottom: 15px; 
+            font-weight: bold; 
+            color: #004646; 
+            border-left: 4px solid #ff8200; 
+            padding-left: 8px;
+        }
+
+        input[type="number"], select { 
+            width: 100%; 
+            padding: 12px; 
+            box-sizing: border-box; 
+            border: 1px solid #2b3240; 
+            border-radius: 4px;
+            font-size: 15px;
+            font-family: inherit;
+            margin-bottom: 5px;
+        }
+
+        .flex-row { display: flex; gap: 10px; }
+        .flex-col { flex: 1; }
+
+        .sub-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+            display: block;
+        }
+        .center-label { text-align: center; }
+
+        .btn-small {
+            background-color: #004646;
+            color: white;
+            padding: 8px 15px;
+            font-size: 13px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            width: auto;
+            margin-top: 5px;
+        }
+        .btn-small:hover { background-color: #4a5568; }
+
+        /* チェックボックス */
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #ccc;
+        }
+        input[type="checkbox"] {
+            width: 20px; 
+            height: 20px; 
+            margin-right: 10px; 
+            cursor: pointer;
+            accent-color: #004646;
+        }
+        .checkbox-label {
+            font-weight: bold;
+            cursor: pointer;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .btn-calc {
+            width: 100%;
+            padding: 15px;
+            background-color: #c8ff46;
+            color: #2b3240;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 4px 0 #9dc43a;
+        }
+        .btn-calc:active {
+            box-shadow: 0 2px 0 #9dc43a;
+            transform: translateY(2px);
+        }
+        .btn-calc:hover { background-color: #d4ff70; }
+
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #ffffff;
+            border: 2px solid #c8ff46;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        /* 結果表示用 */
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+        .result-table th {
+            text-align: left;
+            color: #666;
+            font-size: 0.9em;
+            padding: 5px 0;
+            width: 45%;
+        }
+        .result-table td {
+            text-align: right;
+            font-weight: bold;
+            padding: 5px 0;
+        }
+        .result-sub-row td {
+            font-size: 0.85em;
+            color: #666;
+            font-weight: normal;
+            border-bottom: 1px dotted #eee;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2 style="margin:0;">✈✈✈ FEATURE EVENT ✈✈✈</h2>
+    </div>
+
+    <div class="container">
+        <div class="input-group">
+            <label class="section-label">ポイント設定</label>
+            <div style="margin-bottom: 10px;">
+                <span class="sub-label">目標ポイント</span>
+                <input type="number" id="targetPoint" placeholder="数値を入力">
+            </div>
+            <div>
+                <span class="sub-label">現在のポイント</span>
+                <input type="number" id="currentPoint" placeholder="数値を入力">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label class="section-label">特効カード</label>
+            <div class="flex-row">
+                <div class="flex-col">
+                    <span class="sub-label center-label">R</span>
+                    <select id="cardR">
+                        <option value="0">0枚</option>
+                        <option value="1">1枚</option>
+                        <option value="2">2枚</option>
+                        <option value="3">3枚</option>
+                        <option value="4">4枚</option>
+                        <option value="5">5枚</option>
+                        <option value="6">6枚</option>
+                    </select>
+                </div>
+                <div class="flex-col">
+                    <span class="sub-label center-label">SR</span>
+                    <select id="cardSR">
+                        <option value="0">0枚</option>
+                        <option value="1">1枚</option>
+                        <option value="2">2枚</option>
+                        <option value="3">3枚</option>
+                        <option value="4">4枚</option>
+                        <option value="5">5枚</option>
+                        <option value="6">6枚</option>
+                    </select>
+                </div>
+                <div class="flex-col">
+                    <span class="sub-label center-label">SSR</span>
+                    <select id="cardSSR">
+                        <option value="0">0枚</option>
+                        <option value="1">1枚</option>
+                        <option value="2">2枚</option>
+                        <option value="3">3枚</option>
+                        <option value="4">4枚</option>
+                        <option value="5">5枚</option>
+                        <option value="6">6枚</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label class="section-label">自然回復AP</label>
+            <div class="flex-row" style="align-items: center;">
+                <select id="recDay" class="flex-col">
+                    <option value="0">0日</option>
+                    <option value="1">1日</option>
+                    <option value="2">2日</option>
+                    <option value="3">3日</option>
+                    <option value="4">4日</option>
+                    <option value="5">5日</option>
+                    <option value="6">6日</option>
+                    <option value="7">7日</option>
+                    <option value="8">8日</option>
+                    <option value="9">9日</option>
+                </select>
+                <select id="recHour" class="flex-col">
+                    <script>
+                        for(let i=0; i<=23; i++){
+                            document.write(`<option value="${i}">${i}時間</option>`);
+                        }
+                    </script>
+                </select>
+                <select id="recMin" class="flex-col">
+                    <option value="0">0分</option>
+                    <option value="30">30分</option>
+                </select>
+            </div>
+            <button type="button" class="btn-small" onclick="setMaxRecovery()">イベント期間最大値</button>
+        </div>
+
+        <div class="input-group">
+            <label class="section-label">主任ランクアップ回数</label>
+            <input type="number" id="rankUpCount" placeholder="数値を入力">
+        </div>
+
+        <div class="input-group">
+            <label class="section-label">周回設定</label>
+            
+            <span class="sub-label">ダイヤ使用AP数</span>
+            <input type="number" id="pointPerRun" placeholder="数値を入力">
+
+            <div class="checkbox-wrapper">
+                <input type="checkbox" id="isLoginBonus">
+                <label for="isLoginBonus" class="checkbox-label">ログインボーナスのシュウマイを含める</label>
+            </div>
+
+            <div class="checkbox-wrapper" style="border:none; margin:0; padding:0;">
+                <input type="checkbox" id="isExpertTime">
+                <label for="isExpertTime" class="checkbox-label">エキスパートタイム</label>
+            </div>
+        </div>
+
+        <button class="btn-calc" onclick="calculate()">計算する</button>
+
+        <div id="result">ここに結果が表示されます</div>
+    </div>
+
+    <script>
+        function setMaxRecovery() {
+            document.getElementById('recDay').value = "9";
+            document.getElementById('recHour').value = "5";
+            document.getElementById('recMin').value = "0";
+        }
+
+        const fmt = (num) => num.toLocaleString();
+
+        // 報酬テーブル
+        const rewardsTable = [
+            { pt: 12000, type: 1, count: 5 },
+            { pt: 34000, type: 1, count: 3 },
+            { pt: 120000, type: 1, count: 3 },
+            { pt: 190000, type: 1, count: 3 }, // 18万→19万に修正済み
+            { pt: 280000, type: 1, count: 3 },
+            { pt: 560000, type: 1, count: 3 },
+            { pt: 740000, type: 10, count: 1 },
+            { pt: 770000, type: 10, count: 1 },
+            { pt: 845000, type: 10, count: 1 },
+            { pt: 1450000, type: 10, count: 1 },
+            { pt: 2200000, type: 1, count: 5 },
+            { pt: 4200000, type: 1, count: 5 },
+            { pt: 5000000, type: 10, count: 1 },
+            { pt: 7950000, type: 10, count: 1 },
+            { pt: 16900000, type: 10, count: 1 }
+        ];
+
+        function calculateItemAp(current, target) {
+            let recoveredAp = 0;
+            for (const reward of rewardsTable) {
+                if (reward.pt > current && reward.pt <= target) {
+                    recoveredAp += reward.type * reward.count;
+                }
+            }
+            return recoveredAp;
+        }
+
+        function calculate() {
+            // --- 入力値 ---
+            const target = parseInt(document.getElementById('targetPoint').value) || 0;
+            const current = parseInt(document.getElementById('currentPoint').value) || 0;
+            
+            const plannedAp = parseInt(document.getElementById('pointPerRun').value) || 0;
+
+            const countSSR = parseInt(document.getElementById('cardSSR').value);
+            const countSR = parseInt(document.getElementById('cardSR').value);
+            const countR = parseInt(document.getElementById('cardR').value);
+
+            const days = parseInt(document.getElementById('recDay').value);
+            const hours = parseInt(document.getElementById('recHour').value);
+            const mins = parseInt(document.getElementById('recMin').value);
+            const rankUps = parseInt(document.getElementById('rankUpCount').value) || 0;
+            
+            const isExpert = document.getElementById('isExpertTime').checked;
+            const isLoginBonus = document.getElementById('isLoginBonus').checked;
+
+            // --- 倍率計算 ---
+            const bonusTableR = [0, 2, 3, 4, 5, 7, 10];
+            const bonusTableSR = [0, 8, 18, 30, 40, 50, 60];
+            const bonusTableSSR = [0, 20, 40, 60, 80, 110, 150];
+
+            const totalBonusPercent = bonusTableR[countR] + bonusTableSR[countSR] + bonusTableSSR[countSSR];
+            const multiplier = 1 + (totalBonusPercent / 100);
+
+            // --- 効率計算 ---
+            const farmingPtWithBonus = 1800 * multiplier;
+            
+            let battleBasePt = 10900; 
+            if (isExpert) {
+                battleBasePt += 300; 
+            }
+            const battlePtWithBonus = battleBasePt * multiplier;
+
+            const totalPtPer10Ap = (farmingPtWithBonus * 10) + battlePtWithBonus;
+            const averagePtPerAp = totalPtPer10Ap / 10;
+
+            // --- リソース計算 ---
+            let neededPoints = target - current;
+            if (neededPoints < 0) neededPoints = 0;
+
+            const neededAp = Math.ceil(neededPoints / averagePtPerAp);
+
+            const totalMinutes = (days * 24 * 60) + (hours * 60) + mins;
+            const naturalAp = Math.floor(totalMinutes / 30);
+            const rankAp = rankUps * 10;
+            const itemAp = calculateItemAp(current, target);
+            
+            let loginBonusAp = 0;
+            if (isLoginBonus) {
+                loginBonusAp = 38; // ログボ38APで計算
+            }
+
+            const freeAp = naturalAp + rankAp + itemAp + loginBonusAp + plannedAp;
+
+            // --- 5. 入力APで稼げるポイントの詳細シミュレーション (ステップ対応) ---
+            const totalFarmingPtFromInput = Math.floor(freeAp * farmingPtWithBonus);
+            
+            let totalEventPtFromInput = 0;
+            const eventBattleCount = Math.floor(freeAp / 10);
+            
+            for (let i = 1; i <= eventBattleCount; i++) {
+                let base = 0;
+                if (i === 1) base = 10500;      // 1回目：Easy
+                else if (i === 2) base = 10600; // 2回目：Normal
+                else if (i === 3) base = 10800; // 3回目：Hard
+                else {
+                    base = 10900;               // 4回目以降：VeryHard
+                    if (isExpert) base += 300;  // VHのみエキスパート加算
+                }
+                totalEventPtFromInput += base * multiplier;
+            }
+            
+            const predictedTotalPt = totalFarmingPtFromInput + Math.floor(totalEventPtFromInput);
+            
+            let shortageAp = neededAp - freeAp;
+            if (shortageAp < 0) shortageAp = 0;
+
+            // ダイヤ計算 (2ダイヤ/AP)
+            const neededDiamonds = shortageAp * 2;
+
+
+            // --- 結果表示 ---
+            let resultHtml = `
+                <table class="result-table">
+                    <tr>
+                        <th>総必要ポイント</th>
+                        <td style="color:#004646; font-size:1.2em;">${fmt(neededPoints)} pt</td>
+                    </tr>
+                    
+                    <tr>
+                        <th style="vertical-align:top;">特効ボーナス</th>
+                        <td style="font-size:1.1em; color:#004646;">+${totalBonusPercent}%</td>
+                    </tr>
+
+                    <tr style="border-top: 1px solid #eee;">
+                        <th>獲得見込ポイント</th>
+                        <td style="font-size:1.1em;">${fmt(predictedTotalPt)} pt</td>
+                    </tr>
+                    <tr class="result-sub-row">
+                        <td>　└ 通常バトル合計</td>
+                        <td>${fmt(totalFarmingPtFromInput)} pt</td>
+                    </tr>
+                    <tr class="result-sub-row" style="border-bottom:1px solid #ddd;">
+                        <td>　└ イベントバトル合計</td>
+                        <td>${fmt(Math.floor(totalEventPtFromInput))} pt</td>
+                    </tr>
+
+                    <tr style="border-top: 1px solid #eee;">
+                        <th>必要 AP</th>
+                        <td style="font-size:1.1em;">${fmt(neededAp)}</td>
+                    </tr>
+                    
+                    <tr>
+                        <th style="vertical-align:top;">入力 AP合計</th>
+                        <td style="color:#2e7d32;">${fmt(freeAp)}</td>
+                    </tr>
+                    
+                    <tr class="result-sub-row">
+                        <td>└ 自然回復</td>
+                        <td>${fmt(naturalAp)}</td>
+                    </tr>
+                    <tr class="result-sub-row">
+                        <td>└ ランクアップ</td>
+                        <td>${fmt(rankAp)}</td>
+                    </tr>
+                    <tr class="result-sub-row">
+                        <td>└ ポイント報酬</td>
+                        <td>${fmt(itemAp)}</td>
+                    </tr>
+                    <tr class="result-sub-row">
+                        <td>└ ログボアイテム</td>
+                        <td>${fmt(loginBonusAp)}</td>
+                    </tr>
+                    <tr class="result-sub-row">
+                        <td>└ ダイヤ使用</td>
+                        <td>${fmt(plannedAp)}</td>
+                    </tr>
+                    
+                    <tr style="border-top: 2px solid #666;">
+                        <th style="padding-top:15px;">不足 AP</th>
+                        <td style="padding-top:15px; color:#d32f2f; font-size:1.3em;">
+                            ${fmt(shortageAp)}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style="vertical-align:top;">追加必要ダイヤ</th>
+                        <td style="color:#004646;">
+                            約 ${fmt(neededDiamonds)} 個<br>
+                            <span style="font-size:0.8em; font-weight:normal;">(不足AP×2)</span>
+                        </td>
+                    </tr>
+                </table>
+            `;
+
+            if (shortageAp === 0 && neededPoints > 0) {
+                 resultHtml += `<p style="text-align:center; color:#2e7d32; font-weight:bold; margin-top:10px;">目標達成可能です！</p>`;
+            }
+            
+            // シェア用
+            let shareText = "";
+            if (neededPoints > 0) {
+                shareText = `目標の${fmt(target)}ptまで、あと${fmt(neededPoints)}pt！`;
+            } else {
+                shareText = `目標の${fmt(target)}pt達成！`;
+            }
+            const shareUrl = window.location.href; 
+            const hashTags = "エイトリイベントポイント"; 
+            const twitterHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}&hashtags=${encodeURIComponent(hashTags)}`;
+
+            resultHtml += `
+                <div style="margin-top:20px; text-align:center;">
+                    <a href="${twitterHref}" target="_blank" rel="noopener noreferrer" 
+                       style="background-color:#000; color:#fff; text-decoration:none; padding:12px 25px; border-radius:30px; font-weight:bold; font-size:14px; display:inline-flex; align-items:center; justify-content:center; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+                        <svg viewBox="0 0 24 24" width="20" height="20" style="fill:white; margin-right:8px;">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                        </svg>
+                        ポスト
+                    </a>
+                </div>
+            `;
+
+            document.getElementById('result').innerHTML = resultHtml;
+        }
+    </script>
+
+    <div style="text-align:center; margin: 30px 0 50px 0; font-size:12px; color:#666;">
+        連絡先は <a href="https://twitter.com/ranuumi" target="_blank" style="color:#0000ee; text-decoration:none; font-weight:bold;">こちら</a>
+    </div>
+</body>
+</html>
